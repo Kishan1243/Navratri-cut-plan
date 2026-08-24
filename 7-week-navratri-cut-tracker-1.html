@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7 WEEK NAVRATRI CUT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --panel:#141416;
+    --panel-alt:#19191c;
+    --border:#28282c;
+    --border-soft:#1e1e21;
+    --text:#f2f1ee;
+    --muted:#8b8b90;
+    --muted-2:#59595d;
+    --accent:#ff4e2e;
+    --accent-soft:rgba(255,78,46,0.12);
+    --accent-2:#ff8a50;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text);}
+  body{
+    font-family:'Inter',sans-serif;
+    padding:28px 18px 60px;
+    max-width:980px;
+    margin:0 auto;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:0.04em;}
+  .mono{font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums;}
+
+  /* ---------- Header ---------- */
+  header{padding-bottom:20px; border-bottom:1px solid var(--border-soft); margin-bottom:22px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; letter-spacing:0.18em; color:var(--accent);
+    margin-bottom:10px;
+  }
+  h1.display{
+    font-size:clamp(30px,7vw,52px);
+    font-weight:700; line-height:0.98; color:var(--text);
+  }
+  .subtitle{
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px; letter-spacing:0.14em; color:var(--muted);
+    margin-top:8px;
+  }
+  .subtitle b{color:var(--accent-2); font-weight:600;}
+
+  .kpi-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:20px;}
+  .kpi{
+    background:var(--panel); border:1px solid var(--border);
+    padding:12px 14px; border-radius:2px; position:relative; overflow:hidden;
+  }
+  .kpi::before{
+    content:""; position:absolute; top:0; left:0; width:3px; height:100%; background:var(--accent);
+  }
+  .kpi-label{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.12em; color:var(--muted); margin-bottom:6px;}
+  .kpi input{
+    background:transparent; border:none; color:var(--text); font-family:'Oswald',sans-serif;
+    font-size:22px; font-weight:600; width:100%; outline:none;
+  }
+  .kpi .unit{font-size:12px; color:var(--muted-2); font-family:'JetBrains Mono',monospace;}
+  .kpi.days .kpi-value{font-family:'Oswald',sans-serif; font-size:22px; font-weight:600; color:var(--accent-2);}
+
+  /* ---------- Day strip (signature element) ---------- */
+  .strip-wrap{margin-top:18px;}
+  .strip-label{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.14em; color:var(--muted-2);
+    display:flex; justify-content:space-between; margin-bottom:6px;
+  }
+  .strip{
+    display:flex; gap:10px;
+  }
+  .strip-week{flex:1; display:flex; gap:2px;}
+  .tick{
+    flex:1; height:26px; background:var(--panel-alt); border:1px solid var(--border);
+    cursor:pointer; transition:background .12s ease, border-color .12s ease;
+  }
+  .tick.done{background:var(--accent); border-color:var(--accent);}
+  .tick.today{outline:1px solid var(--accent-2); outline-offset:1px;}
+  .strip-wk-labels{display:flex; gap:10px; margin-top:4px;}
+  .strip-wk-labels span{flex:1; text-align:center; font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted-2); letter-spacing:0.1em;}
+
+  /* ---------- Section shell ---------- */
+  section{margin-top:34px;}
+  .sec-head{display:flex; align-items:baseline; gap:10px; margin-bottom:14px;}
+  .sec-num{font-family:'JetBrains Mono',monospace; color:var(--accent); font-size:12px;}
+  h2.display{font-size:18px; font-weight:600; color:var(--text);}
+  .sec-sub{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted-2); letter-spacing:0.08em; margin-left:auto;}
+
+  /* ---------- Week tabs ---------- */
+  .tabs{display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.06em;
+    padding:7px 12px; background:var(--panel); border:1px solid var(--border); color:var(--muted);
+    cursor:pointer; border-radius:2px;
+  }
+  .tab.active{background:var(--accent); border-color:var(--accent); color:#0a0a0b; font-weight:600;}
+
+  /* ---------- Daily grid ---------- */
+  .daily-scroll{overflow-x:auto; border:1px solid var(--border); border-radius:2px;}
+  table.daily{width:100%; border-collapse:collapse; min-width:640px;}
+  table.daily th, table.daily td{border-bottom:1px solid var(--border-soft); border-right:1px solid var(--border-soft);}
+  table.daily th:last-child, table.daily td:last-child{border-right:none;}
+  table.daily tr:last-child td{border-bottom:none;}
+  table.daily thead th{
+    background:var(--panel-alt); font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:0.08em; color:var(--muted); padding:9px 6px; text-align:center; font-weight:500;
+  }
+  table.daily thead th:first-child{text-align:left; padding-left:12px;}
+  table.daily tbody th{
+    text-align:left; padding:9px 12px; font-size:12px; color:var(--muted); font-weight:500;
+    background:var(--panel); white-space:nowrap;
+  }
+  table.daily td{background:var(--panel); text-align:center; padding:4px;}
+  table.daily input[type="number"]{
+    width:52px; background:var(--panel-alt); border:1px solid var(--border-soft); color:var(--text);
+    font-family:'JetBrains Mono',monospace; font-size:12px; text-align:center; padding:5px 2px; border-radius:2px; outline:none;
+  }
+  table.daily input[type="number"]:focus{border-color:var(--accent);}
+  input[type="checkbox"]{
+    appearance:none; -webkit-appearance:none; width:18px; height:18px; border:1px solid var(--border);
+    background:var(--panel-alt); cursor:pointer; border-radius:2px; position:relative;
+  }
+  input[type="checkbox"]:checked{background:var(--accent); border-color:var(--accent);}
+  input[type="checkbox"]:checked::after{
+    content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:#0a0a0b; font-size:12px; font-weight:700;
+  }
+
+  /* ---------- Weekly table ---------- */
+  .wk-scroll{overflow-x:auto; border:1px solid var(--border); border-radius:2px;}
+  table.wk{width:100%; border-collapse:collapse; min-width:720px;}
+  table.wk th, table.wk td{border-bottom:1px solid var(--border-soft); border-right:1px solid var(--border-soft); padding:8px 6px;}
+  table.wk th:last-child, table.wk td:last-child{border-right:none;}
+  table.wk tr:last-child td{border-bottom:none;}
+  table.wk thead th{
+    background:var(--panel-alt); font-family:'JetBrains Mono',monospace; font-size:10px;
+    letter-spacing:0.06em; color:var(--muted); text-align:center; font-weight:500;
+  }
+  table.wk tbody td{background:var(--panel); text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px;}
+  table.wk tbody th{background:var(--panel); text-align:left; padding-left:12px; font-size:12px; color:var(--accent-2); font-weight:600;}
+  table.wk input{
+    width:64px; background:var(--panel-alt); border:1px solid var(--border-soft); color:var(--text);
+    font-family:'JetBrains Mono',monospace; font-size:12px; text-align:center; padding:5px 2px; border-radius:2px; outline:none;
+  }
+  table.wk input:focus{border-color:var(--accent);}
+  .computed{color:var(--muted); font-style:normal;}
+  .loss-neg{color:#5fd07a;}
+  .loss-pos{color:var(--accent);}
+
+  /* ---------- Measurements ---------- */
+  .meas-scroll{overflow-x:auto; border:1px solid var(--border); border-radius:2px;}
+  table.meas{width:100%; border-collapse:collapse; min-width:520px;}
+  table.meas th, table.meas td{border-bottom:1px solid var(--border-soft); border-right:1px solid var(--border-soft); padding:8px 10px;}
+  table.meas th:last-child, table.meas td:last-child{border-right:none;}
+  table.meas tr:last-child td{border-bottom:none;}
+  table.meas thead th{background:var(--panel-alt); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--muted); font-weight:500;}
+  table.meas tbody th{text-align:left; background:var(--panel); font-size:12px; color:var(--muted); font-weight:500;}
+  table.meas td{background:var(--panel); text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px;}
+  table.meas input{
+    width:70px; background:var(--panel-alt); border:1px solid var(--border-soft); color:var(--text);
+    font-family:'JetBrains Mono',monospace; font-size:12px; text-align:center; padding:5px 2px; border-radius:2px; outline:none;
+  }
+  table.meas input:focus{border-color:var(--accent);}
+  .delta{font-weight:600;}
+
+  /* ---------- Review ---------- */
+  .review-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  @media (max-width:600px){.review-grid{grid-template-columns:1fr;}}
+  .review-box{background:var(--panel); border:1px solid var(--border); border-radius:2px; padding:10px 12px;}
+  .review-box label{
+    display:block; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em;
+    color:var(--accent-2); margin-bottom:6px;
+  }
+  .review-box textarea{
+    width:100%; min-height:60px; background:transparent; border:none; color:var(--text);
+    font-family:'Inter',sans-serif; font-size:13px; line-height:1.5; resize:vertical; outline:none;
+  }
+  .sliders{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;}
+  @media (max-width:600px){.sliders{grid-template-columns:1fr;}}
+  .slider-item{background:var(--panel); border:1px solid var(--border); padding:12px 14px; border-radius:2px;}
+  .slider-item .s-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+  .slider-item label{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; color:var(--muted);}
+  .slider-item .s-val{font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--accent); font-weight:600;}
+  input[type="range"]{
+    -webkit-appearance:none; width:100%; height:2px; background:var(--border); outline:none; border-radius:2px;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid #0a0a0b;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid #0a0a0b;
+  }
+
+  /* ---------- Graphs ---------- */
+  .graphs{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:680px){.graphs{grid-template-columns:1fr;}}
+  .graph-card{background:var(--panel); border:1px solid var(--border); border-radius:2px; padding:14px;}
+  .graph-title{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; color:var(--muted); margin-bottom:10px;}
+  svg.graph{width:100%; height:150px; overflow:visible;}
+  .grid-line{stroke:var(--border-soft); stroke-width:1;}
+  .trend-line{fill:none; stroke:var(--accent); stroke-width:2;}
+  .trend-dot{fill:var(--accent); stroke:#0a0a0b; stroke-width:1.5;}
+  .axis-label{font-family:'JetBrains Mono',monospace; font-size:8px; fill:var(--muted-2);}
+
+  /* ---------- Footer ---------- */
+  footer{
+    margin-top:44px; padding-top:18px; border-top:1px solid var(--border-soft);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  }
+  footer .line1{font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:0.08em; color:var(--accent-2); font-weight:600;}
+  footer .line2{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.14em; color:var(--muted-2);}
+  .save-note{font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--muted-2); text-align:right; margin-top:6px;}
+
+  .reset-btn{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--muted);
+    background:transparent; border:1px solid var(--border); padding:6px 10px; cursor:pointer; border-radius:2px;
+  }
+  .reset-btn:hover{border-color:var(--accent); color:var(--accent);}
+
+  /* ---------- Print ---------- */
+  @media print{
+    @page{size:A4; margin:12mm;}
+    body{background:#fff; color:#111; max-width:100%; padding:0;}
+    .tabs, .reset-btn, .save-note{display:none !important;}
+    .week-panel{display:block !important; page-break-inside:avoid; margin-bottom:16px;}
+    .kpi, .panel, table.daily td, table.daily th, table.wk td, table.wk th, table.meas td, table.meas th,
+    .review-box, .slider-item, .graph-card, .tick{background:#fff !important; color:#111 !important; border-color:#ccc !important;}
+    .tick.done{background:#e2e2e2 !important;}
+    h1, h2, .eyebrow, footer .line1{color:#111 !important;}
+    .accent, .kpi::before{background:#c0392b !important;}
+    svg.graph{filter:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">FITNESS COACHING DASHBOARD — 49 DAY BLOCK</div>
+  <h1 class="display">7 Week Navratri Cut</h1>
+  <div class="subtitle">GOAL: <b>-8 TO -10 KG</b></div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">START WEIGHT</div>
+      <input type="number" id="startWeight" step="0.1" placeholder="0.0">
+      <span class="unit">kg</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">TARGET WEIGHT</div>
+      <input type="number" id="targetWeight" step="0.1" placeholder="0.0">
+      <span class="unit">kg</span>
+    </div>
+    <div class="kpi days">
+      <div class="kpi-label">DAYS REMAINING</div>
+      <div class="kpi-value" id="daysRemaining">49</div>
+      <span class="unit"><span id="daysDone">0</span>/49 logged</span>
+    </div>
+  </div>
+
+  <div class="strip-wrap">
+    <div class="strip-label"><span>DAY 1</span><span>TAP A DAY AS YOU COMPLETE IT</span><span>DAY 49</span></div>
+    <div class="strip" id="dayStrip"></div>
+    <div class="strip-wk-labels" id="stripWkLabels"></div>
+  </div>
+</header>
+
+<section id="sec1">
+  <div class="sec-head">
+    <span class="sec-num mono">01</span>
+    <h2 class="display">Daily Tracker</h2>
+    <span class="sec-sub">SELECTED WEEK</span>
+  </div>
+  <div class="tabs" id="tabsDaily"></div>
+  <div class="daily-scroll">
+    <table class="daily" id="dailyTable"></table>
+  </div>
+</section>
+
+<section id="sec2">
+  <div class="sec-head">
+    <span class="sec-num mono">02</span>
+    <h2 class="display">Weekly Progress</h2>
+    <span class="sec-sub">AVG CAL / STEPS / SCORE AUTO-ROLL FROM SECTION 01</span>
+  </div>
+  <div class="wk-scroll">
+    <table class="wk">
+      <thead>
+        <tr><th>WEEK</th><th>TARGET WT</th><th>ACTUAL WT</th><th>WEEKLY LOSS</th><th>WAIST</th><th>AVG CAL</th><th>AVG STEPS</th><th>SCORE</th></tr>
+      </thead>
+      <tbody id="weeklyBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec3">
+  <div class="sec-head">
+    <span class="sec-num mono">03</span>
+    <h2 class="display">Body Measurements</h2>
+    <span class="sec-sub">START → WEEK 7</span>
+  </div>
+  <div class="meas-scroll">
+    <table class="meas">
+      <thead><tr><th style="text-align:left;">FIELD</th><th>START</th><th>WEEK 7</th><th>DELTA</th></tr></thead>
+      <tbody id="measBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec4">
+  <div class="sec-head">
+    <span class="sec-num mono">04</span>
+    <h2 class="display">Weekly Review</h2>
+    <span class="sec-sub">SELECTED WEEK</span>
+  </div>
+  <div class="tabs" id="tabsReview"></div>
+  <div class="review-grid" id="reviewGrid"></div>
+  <div class="sliders" id="sliderGrid"></div>
+</section>
+
+<section id="sec5">
+  <div class="sec-head">
+    <span class="sec-num mono">05</span>
+    <h2 class="display">Progress Graphs</h2>
+    <span class="sec-sub">PULLED FROM SECTION 02/03</span>
+  </div>
+  <div class="graphs">
+    <div class="graph-card">
+      <div class="graph-title">7-WEEK WEIGHT TREND (KG)</div>
+      <svg class="graph" id="graphWeight" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="graph-card">
+      <div class="graph-title">WAIST REDUCTION (IN)</div>
+      <svg class="graph" id="graphWaist" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="line1">CONSISTENCY &gt; PERFECTION</div>
+    <div class="line2">ONE WEEK AT A TIME</div>
+  </div>
+  <button class="reset-btn" id="resetBtn">RESET ALL DATA</button>
+</footer>
+<div class="save-note" id="saveNote">&nbsp;</div>
+
+<script>
+(function(){
+  const DAILY_ROWS = [
+    {key:'weight', label:'Morning Weight', type:'number', step:'0.1'},
+    {key:'calories', label:'Calories', type:'number', step:'1'},
+    {key:'protein', label:'Protein', type:'number', step:'1'},
+    {key:'steps', label:'10,000 Steps', type:'checkbox'},
+    {key:'cardio', label:'30 Min Cardio', type:'checkbox'},
+    {key:'strength', label:'Strength Training', type:'checkbox'},
+    {key:'creatine', label:'Creatine', type:'checkbox'},
+    {key:'water', label:'Water 3–4L', type:'checkbox'},
+    {key:'sleep', label:'Sleep 7+ Hours', type:'checkbox'},
+    {key:'adherence', label:'Diet Adherence', type:'checkbox'},
+    {key:'score', label:'Daily Score /10', type:'number', step:'1', max:'10'}
+  ];
+  const MEAS_ROWS = [
+    {key:'weight', label:'Weight', unit:'kg'},
+    {key:'waist', label:'Waist', unit:'in'},
+    {key:'abdomen', label:'Abdomen', unit:'in'},
+    {key:'chest', label:'Chest', unit:'in'},
+    {key:'neck', label:'Neck', unit:'in'},
+    {key:'arm', label:'Arm', unit:'in'},
+    {key:'thigh', label:'Thigh', unit:'in'}
+  ];
+  const REVIEW_FIELDS = [
+    {key:'worked', label:'WHAT WORKED?'},
+    {key:'failed', label:'WHAT FAILED?'},
+    {key:'challenge', label:'BIGGEST CHALLENGE'},
+    {key:'change', label:'WHAT WILL I CHANGE NEXT WEEK?'}
+  ];
+  const SLIDER_FIELDS = [
+    {key:'energy', label:'ENERGY'},
+    {key:'hunger', label:'HUNGER'},
+    {key:'stress', label:'STRESS'},
+    {key:'sleepQuality', label:'SLEEP QUALITY'}
+  ];
+
+  function blankDay(){
+    const d = {};
+    DAILY_ROWS.forEach(r => d[r.key] = r.type === 'checkbox' ? false : '');
+    return d;
+  }
+  function blankWeek(){
+    return {
+      actual: '', waist: '', score: '',
+      days: [1,2,3,4,5,6,7].map(blankDay),
+      review: {worked:'', failed:'', challenge:'', change:''},
+      sliders: {energy:5, hunger:5, stress:5, sleepQuality:5}
+    };
+  }
+  function defaultState(){
+    return {
+      startWeight:'', targetWeight:'',
+      logged: Array(49).fill(false),
+      weeks: Array.from({length:7}, blankWeek),
+      meas: { start:{}, week7:{} }
+    };
+  }
+
+  let state = defaultState();
+  let activeDailyWeek = 0;
+  let activeReviewWeek = 0;
+  let saveTimer = null;
+
+  const STORAGE_KEY = 'navratri-cut-state-v1';
+
+  async function loadState(){
+    try{
+      if(window.storage){
+        const res = await window.storage.get(STORAGE_KEY, false);
+        if(res && res.value){
+          const parsed = JSON.parse(res.value);
+          state = Object.assign(defaultState(), parsed);
+          // ensure arrays are right length / shape
+          if(!Array.isArray(state.weeks) || state.weeks.length !== 7){
+            state.weeks = Array.from({length:7}, blankWeek);
+          }
+          if(!Array.isArray(state.logged) || state.logged.length !== 49){
+            state.logged = Array(49).fill(false);
+          }
+        }
+      }
+    }catch(e){ /* no saved state yet */ }
+    renderAll();
+  }
+
+  function queueSave(){
+    const note = document.getElementById('saveNote');
+    if(note) note.textContent = 'saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try{
+        if(window.storage){
+          await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+        }
+        if(note) note.textContent = 'saved ' + new Date().toLocaleTimeString();
+      }catch(e){
+        if(note) note.textContent = 'save failed — data kept in this session only';
+      }
+    }, 400);
+  }
+
+  function num(v){ const n = parseFloat(v); return isNaN(n) ? null : n; }
+
+  // ---------- Header ----------
+  function renderHeader(){
+    document.getElementById('startWeight').value = state.startWeight;
+    document.getElementById('targetWeight').value = state.targetWeight;
+    const doneCount = state.logged.filter(Boolean).length;
+    document.getElementById('daysDone').textContent = doneCount;
+    document.getElementById('daysRemaining').textContent = Math.max(49 - doneCount, 0);
+  }
+  document.getElementById('startWeight').addEventListener('input', e => {
+    state.startWeight = e.target.value; queueSave(); renderWeekly(); renderMeas(); renderGraphs();
+  });
+  document.getElementById('targetWeight').addEventListener('input', e => {
+    state.targetWeight = e.target.value; queueSave(); renderWeekly(); renderGraphs();
+  });
+
+  // ---------- Day strip ----------
+  function renderStrip(){
+    const strip = document.getElementById('dayStrip');
+    const wkLabels = document.getElementById('stripWkLabels');
+    strip.innerHTML = '';
+    wkLabels.innerHTML = '';
+    for(let w = 0; w < 7; w++){
+      const wkDiv = document.createElement('div');
+      wkDiv.className = 'strip-week';
+      for(let d = 0; d < 7; d++){
+        const idx = w*7 + d;
+        const tick = document.createElement('div');
+        tick.className = 'tick' + (state.logged[idx] ? ' done' : '');
+        tick.title = 'Day ' + (idx+1);
+        tick.addEventListener('click', () => {
+          state.logged[idx] = !state.logged[idx];
+          queueSave(); renderStrip(); renderHeader();
+        });
+        wkDiv.appendChild(tick);
+      }
+      strip.appendChild(wkDiv);
+      const lbl = document.createElement('span');
+      lbl.textContent = 'W' + (w+1);
+      wkLabels.appendChild(lbl);
+    }
+    renderHeader();
+  }
+
+  // ---------- Tabs ----------
+  function renderTabs(containerId, active, onClick){
+    const c = document.getElementById(containerId);
+    c.innerHTML = '';
+    for(let i = 0; i < 7; i++){
+      const b = document.createElement('button');
+      b.className = 'tab' + (i === active ? ' active' : '');
+      b.textContent = 'WEEK ' + (i+1);
+      b.addEventListener('click', () => onClick(i));
+      c.appendChild(b);
+    }
+  }
+
+  // ---------- Daily table ----------
+  function renderDailyTable(){
+    renderTabs('tabsDaily', activeDailyWeek, (i) => { activeDailyWeek = i; renderDailyTable(); });
+    const wk = state.weeks[activeDailyWeek];
+    const table = document.getElementById('dailyTable');
+    table.innerHTML = '';
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    headRow.innerHTML = '<th>METRIC</th>' + [1,2,3,4,5,6,7].map(d => '<th>DAY '+d+'</th>').join('');
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    DAILY_ROWS.forEach(row => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.textContent = row.label;
+      tr.appendChild(th);
+      for(let d = 0; d < 7; d++){
+        const td = document.createElement('td');
+        if(row.type === 'checkbox'){
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!wk.days[d][row.key];
+          cb.addEventListener('change', () => {
+            wk.days[d][row.key] = cb.checked;
+            queueSave(); renderWeekly(); renderGraphs();
+          });
+          td.appendChild(cb);
+        } else {
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.step = row.step || '1';
+          if(row.max) inp.max = row.max;
+          inp.value = wk.days[d][row.key];
+          inp.addEventListener('input', () => {
+            wk.days[d][row.key] = inp.value;
+            queueSave(); renderWeekly(); renderGraphs();
+          });
+          td.appendChild(inp);
+        }
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+  }
+
+  // ---------- Weekly progress table ----------
+  function weekAvg(wk, key){
+    const vals = wk.days.map(d => num(d[key])).filter(v => v !== null);
+    if(!vals.length) return null;
+    return vals.reduce((a,b) => a+b, 0) / vals.length;
+  }
+  function weekScoreAvg(wk){ return weekAvg(wk, 'score'); }
+
+  function renderWeekly(){
+    const start = num(state.startWeight);
+    const target = num(state.targetWeight);
+    const tbody = document.getElementById('weeklyBody');
+    tbody.innerHTML = '';
+    let prevActual = start;
+
+    state.weeks.forEach((wk, i) => {
+      const wkNum = i + 1;
+      let targetWt = '—';
+      if(start !== null && target !== null){
+        targetWt = (start - (start - target) * (wkNum/7)).toFixed(1);
+      }
+      const actualVal = num(wk.actual);
+      let lossHtml = '<span class="computed">—</span>';
+      if(actualVal !== null && prevActual !== null){
+        const loss = prevActual - actualVal;
+        const cls = loss > 0 ? 'loss-neg' : (loss < 0 ? 'loss-pos' : '');
+        lossHtml = '<span class="'+cls+'">' + (loss > 0 ? '-' : (loss < 0 ? '+' : '')) + Math.abs(loss).toFixed(1) + '</span>';
+      }
+      if(actualVal !== null) prevActual = actualVal;
+
+      const avgCal = weekAvg(wk, 'calories');
+      const avgSteps = wk.days.filter(d => d.steps).length; // days hitting 10k steps
+      const avgScore = weekScoreAvg(wk);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <th>WEEK ${wkNum}</th>
+        <td class="computed">${targetWt}</td>
+        <td></td>
+        <td>${lossHtml}</td>
+        <td></td>
+        <td class="computed">${avgCal !== null ? Math.round(avgCal) : '—'}</td>
+        <td class="computed">${avgSteps}/7 days</td>
+        <td class="computed">${avgScore !== null ? avgScore.toFixed(1) : '—'}</td>
+      `;
+      // Actual weight input
+      const actualTd = tr.children[2];
+      const actualInp = document.createElement('input');
+      actualInp.type = 'number'; actualInp.step = '0.1'; actualInp.value = wk.actual;
+      actualInp.addEventListener('input', () => { wk.actual = actualInp.value; queueSave(); renderWeekly(); renderGraphs(); });
+      actualTd.appendChild(actualInp);
+      // Waist input
+      const waistTd = tr.children[4];
+      const waistInp = document.createElement('input');
+      waistInp.type = 'number'; waistInp.step = '0.1'; waistInp.value = wk.waist;
+      waistInp.addEventListener('input', () => { wk.waist = waistInp.value; queueSave(); renderGraphs(); });
+      waistTd.appendChild(waistInp);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ---------- Measurements ----------
+  function renderMeas(){
+    const tbody = document.getElementById('measBody');
+    tbody.innerHTML = '';
+    MEAS_ROWS.forEach(row => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.textContent = row.label + ' (' + row.unit + ')';
+      tr.appendChild(th);
+
+      const startTd = document.createElement('td');
+      const startInp = document.createElement('input');
+      startInp.type = 'number'; startInp.step = '0.1';
+      startInp.value = row.key === 'weight' && state.meas.start.weight === undefined
+        ? state.startWeight
+        : (state.meas.start[row.key] || '');
+      startInp.addEventListener('input', () => {
+        state.meas.start[row.key] = startInp.value; queueSave(); renderMeas();
+      });
+      startTd.appendChild(startInp);
+      tr.appendChild(startTd);
+
+      const w7Td = document.createElement('td');
+      const w7Inp = document.createElement('input');
+      w7Inp.type = 'number'; w7Inp.step = '0.1';
+      w7Inp.value = state.meas.week7[row.key] || '';
+      w7Inp.addEventListener('input', () => {
+        state.meas.week7[row.key] = w7Inp.value; queueSave(); renderMeas();
+      });
+      w7Td.appendChild(w7Inp);
+      tr.appendChild(w7Td);
+
+      const deltaTd = document.createElement('td');
+      const s = num(startInp.value), e = num(w7Inp.value);
+      if(s !== null && e !== null){
+        const d = e - s;
+        deltaTd.innerHTML = '<span class="delta" style="color:' + (d < 0 ? '#5fd07a' : (d > 0 ? '#ff4e2e' : '#8b8b90')) + '">' + (d > 0 ? '+' : '') + d.toFixed(1) + '</span>';
+      } else {
+        deltaTd.innerHTML = '<span class="computed">—</span>';
+      }
+      tr.appendChild(deltaTd);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ---------- Review ----------
+  function renderReview(){
+    renderTabs('tabsReview', activeReviewWeek, (i) => { activeReviewWeek = i; renderReview(); });
+    const wk = state.weeks[activeReviewWeek];
+
+    const grid = document.getElementById('reviewGrid');
+    grid.innerHTML = '';
+    REVIEW_FIELDS.forEach(f => {
+      const box = document.createElement('div');
+      box.className = 'review-box';
+      const label = document.createElement('label');
+      label.textContent = f.label;
+      box.appendChild(label);
+      const ta = document.createElement('textarea');
+      ta.value = wk.review[f.key] || '';
+      ta.addEventListener('input', () => { wk.review[f.key] = ta.value; queueSave(); });
+      box.appendChild(ta);
+      grid.appendChild(box);
+    });
+
+    const sGrid = document.getElementById('sliderGrid');
+    sGrid.innerHTML = '';
+    SLIDER_FIELDS.forEach(f => {
+      const item = document.createElement('div');
+      item.className = 'slider-item';
+      const top = document.createElement('div');
+      top.className = 's-top';
+      const label = document.createElement('label');
+      label.textContent = f.label;
+      const val = document.createElement('span');
+      val.className = 's-val';
+      val.textContent = wk.sliders[f.key];
+      top.appendChild(label); top.appendChild(val);
+      item.appendChild(top);
+      const range = document.createElement('input');
+      range.type = 'range'; range.min = '1'; range.max = '10'; range.value = wk.sliders[f.key];
+      range.addEventListener('input', () => {
+        wk.sliders[f.key] = range.value; val.textContent = range.value; queueSave();
+      });
+      item.appendChild(range);
+      sGrid.appendChild(item);
+    });
+  }
+
+  // ---------- Graphs ----------
+  function drawLine(svgId, points, unitLabel){
+    const svg = document.getElementById(svgId);
+    svg.innerHTML = '';
+    const W = 320, H = 150, padL = 26, padR = 10, padT = 10, padB = 18;
+    const valid = points.map((p,i) => ({i, v:p})).filter(p => p.v !== null);
+    // grid lines
+    for(let g = 0; g <= 3; g++){
+      const y = padT + (H - padT - padB) * (g/3);
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
+      line.setAttribute('y1', y); line.setAttribute('y2', y);
+      line.setAttribute('class','grid-line');
+      svg.appendChild(line);
+    }
+    // x labels
+    for(let i = 0; i < 7; i++){
+      const x = padL + (W - padL - padR) * (i/6);
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', x); t.setAttribute('y', H - 4);
+      t.setAttribute('text-anchor','middle'); t.setAttribute('class','axis-label');
+      t.textContent = 'W'+(i+1);
+      svg.appendChild(t);
+    }
+    if(valid.length < 1){
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', W/2); t.setAttribute('y', H/2);
+      t.setAttribute('text-anchor','middle'); t.setAttribute('class','axis-label');
+      t.textContent = 'NO DATA YET';
+      svg.appendChild(t);
+      return;
+    }
+    const vals = valid.map(p => p.v);
+    let vMin = Math.min(...vals), vMax = Math.max(...vals);
+    if(vMin === vMax){ vMin -= 1; vMax += 1; }
+    const pad = (vMax - vMin) * 0.15;
+    vMin -= pad; vMax += pad;
+
+    function xFor(i){ return padL + (W - padL - padR) * (i/6); }
+    function yFor(v){ return padT + (H - padT - padB) * (1 - (v - vMin)/(vMax - vMin)); }
+
+    if(valid.length > 1){
+      const d = valid.map((p,idx) => (idx===0?'M':'L') + xFor(p.i) + ',' + yFor(p.v)).join(' ');
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d', d); path.setAttribute('class','trend-line');
+      svg.appendChild(path);
+    }
+    valid.forEach(p => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx', xFor(p.i)); c.setAttribute('cy', yFor(p.v)); c.setAttribute('r', 3);
+      c.setAttribute('class','trend-dot');
+      svg.appendChild(c);
+      const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x', xFor(p.i)); t.setAttribute('y', yFor(p.v) - 8);
+      t.setAttribute('text-anchor','middle'); t.setAttribute('class','axis-label');
+      t.textContent = p.v.toFixed(1);
+      svg.appendChild(t);
+    });
+  }
+
+  function renderGraphs(){
+    const weightPts = state.weeks.map(wk => num(wk.actual));
+    const waistPts = state.weeks.map(wk => num(wk.waist));
+    drawLine('graphWeight', weightPts, 'kg');
+    drawLine('graphWaist', waistPts, 'in');
+  }
+
+  function renderAll(){
+    renderHeader();
+    renderStrip();
+    renderDailyTable();
+    renderWeekly();
+    renderMeas();
+    renderReview();
+    renderGraphs();
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if(confirm('Reset all tracker data? This cannot be undone.')){
+      state = defaultState();
+      activeDailyWeek = 0; activeReviewWeek = 0;
+      queueSave();
+      renderAll();
+    }
+  });
+
+  loadState();
+})();
+</script>
+</body>
+</html>
